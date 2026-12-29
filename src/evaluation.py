@@ -88,6 +88,9 @@ def evaluate_per_r(model, r_grid, device, context_len, n_bins,
                 noisy = raw_ctx + rng.uniform(-input_noise, input_noise,
                                               size=raw_ctx.shape)
             ctx = torch.tensor(noisy, dtype=torch.float32).to(device)
+        elif input_mode == "bin_values":
+            ctx = torch.tensor(detokenize(ctx_tok, n_in),
+                               dtype=torch.float32).to(device)
         else:
             tok = ctx_tok
             if synonyms > 1:

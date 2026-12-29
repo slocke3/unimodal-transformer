@@ -123,7 +123,12 @@ def main():
                    help="task family. henon: x' = 1 - a x^2 + y, y' = 0.3 x, observing "
                         "only x rescaled to [0,1] (src/maps.py); --start/--width/"
                         "--full_lo/--full_hi then refer to a, e.g. full range [0, 1.4]")
-    p.add_argument("--input_mode", choices=["bins", "continuous"], default="bins")
+    p.add_argument("--input_mode", choices=["bins", "continuous", "bin_values"],
+                   default="bins",
+                   help="bins: a learned vector per bin. continuous: raw x. "
+                        "bin_values: the centre of the bin x fell in, passed as a "
+                        "number through the same linear input as continuous, so the "
+                        "information matches bins but nothing is looked up")
     p.add_argument("--output_mode", choices=["bins", "scalar"], default="bins")
     p.add_argument("--traj_len", type=int, default=150)
     p.add_argument("--burn_in", type=int, default=0)
@@ -239,7 +244,7 @@ def main():
     val_loader = loader(val_r, False, args.seed + 1)
     train_token_hist = train_loader.dataset.token_counts.copy()
 
-    if args.input_mode == "continuous":
+    if args.input_mode in ("continuous", "bin_values"):
         model = ContinuousTrajectoryTransformer(
             n_bins=n_out, context_len=args.context_len, d_model=args.d_model,
             n_heads=args.n_heads, n_layers=args.n_layers, dropout=args.dropout,

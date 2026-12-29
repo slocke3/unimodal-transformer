@@ -3,7 +3,7 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 
 from .maps import (iterate_map, iterate_family_obs, tokenize_trajectory,
-                   compute_lyapunov_array)
+                   detokenize, compute_lyapunov_array)
 
 
 class DiscreteMapDataset(Dataset):
@@ -22,6 +22,8 @@ class DiscreteMapDataset(Dataset):
                  output_mode="bins", synonyms=1, input_noise=0.0,
                  all_positions=False, family="logistic"):
         """input_mode "continuous" hands the model raw x instead of bin indices;
+        "bin_values" hands it the centre of the bin x fell in, so it sees exactly
+        the information the tokens carry, but as a number rather than an index;
         output_mode "scalar" makes the target the raw next x for a square loss.
         n_bins_in / n_bins_out default to n_bins, which reproduces the original
         behaviour exactly -- the tokeniser and window count are unchanged.
@@ -39,7 +41,7 @@ class DiscreteMapDataset(Dataset):
         entry is exactly the single target of the default, so the data are
         unchanged; only how much of each window is trained on differs."""
         super().__init__()
-        assert input_mode in ("bins", "continuous")
+        assert input_mode in ("bins", "continuous", "bin_values")
         assert output_mode in ("bins", "scalar")
         self.context_len = context_len
         self.n_bins = n_bins
@@ -98,10 +100,14 @@ class DiscreteMapDataset(Dataset):
         ).astype(np.int64)
 
         self.input_noise = input_noise
-        if input_mode == "continuous":
+        assert input_noise == 0 or input_mode == "continuous", \
+            "noise applies to raw x only"
+        if input_mode == "bin_values":
+            self.contexts = torch.tensor(detokenize(contexts, n_bins_in),
+                                         dtype=torch.float32)
+        elif input_mode == "continuous":
             noisy = raw_ctx
             if input_noise > 0:
-                assert input_mode == "continuous", "noise applies to raw x only"
                 noisy = raw_ctx + rng.uniform(-input_noise, input_noise,
                                               size=raw_ctx.shape)
             self.contexts = torch.tensor(noisy, dtype=torch.float32)
