@@ -1,0 +1,39 @@
+1. b = 0, tokenizer [0, 1] against the logistic generator
+  [PASS] seed 0: 120 trajectories bit-identical, tokens identical at 16/64/256 bins
+  [PASS] seed 0, 64 bins: training dataset identical (12000 windows: contexts, targets, labels)
+  [PASS] seed 1: 120 trajectories bit-identical, tokens identical at 16/64/256 bins
+  [PASS] seed 1, 64 bins: training dataset identical (12000 windows: contexts, targets, labels)
+  [PASS] seed 2: 120 trajectories bit-identical, tokens identical at 16/64/256 bins
+  [PASS] seed 2, 64 bins: training dataset identical (12000 windows: contexts, targets, labels)
+  [PASS] seed 3: 120 trajectories bit-identical, tokens identical at 16/64/256 bins
+  [PASS] seed 3, 64 bins: training dataset identical (12000 windows: contexts, targets, labels)
+  [PASS] 16 bins: evaluation RMS identical on a 60-point r grid -- max |diff| 0.0e+00
+  [PASS] 64 bins: evaluation RMS identical on a 60-point r grid -- max |diff| 0.0e+00
+  [PASS] 256 bins: evaluation RMS identical on a 60-point r grid -- max |diff| 0.0e+00
+
+2. Dynamics
+  [PASS] b=0.3: origin stable for r < 0.7, unstable above (eigenvalue and simulation) -- final |z| at r=0.6: 3.0e-323, 0.65: 5.9e-323, 0.69: 4.1e-322, 0.71: 1.4e-02, 0.75: 6.7e-02, 0.8: 1.3e-01
+  [PASS] b=0.3: for 0.7 < r < 2.1 orbits converge to z* = 1 - 0.7/r -- max deviation over 140 r values 1.5e-14
+  [PASS] b=0.3: first period doubling at r = 2.1 -- periods at [2.08, 2.09, 2.095, 2.105, 2.11, 2.12]: [1, 1, 1, 2, 2, 2]
+  [PASS] b=0.3: period 4 begins near r = 2.735 -- last period-2 r 2.7345, first period-4 r 2.7350
+  [PASS] b=0.3: largest Lyapunov exponent first positive near r = 2.87 -- first r with lambda > 1e-3: 2.8735; lambda there 0.0235; max lambda for r < 2.86: -0.0011
+  [PASS] b=0.00: origin loses stability at r = 1-b = 1.00; period doubling at r = 3(1-b) = 3.00 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.05: origin loses stability at r = 1-b = 0.95; period doubling at r = 3(1-b) = 2.85 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.10: origin loses stability at r = 1-b = 0.90; period doubling at r = 3(1-b) = 2.70 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.15: origin loses stability at r = 1-b = 0.85; period doubling at r = 3(1-b) = 2.55 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.20: origin loses stability at r = 1-b = 0.80; period doubling at r = 3(1-b) = 2.40 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.25: origin loses stability at r = 1-b = 0.75; period doubling at r = 3(1-b) = 2.25 -- periods either side of 3(1-b): [1, 2]
+  [PASS] b=0.30: origin loses stability at r = 1-b = 0.70; period doubling at r = 3(1-b) = 2.10 -- periods either side of 3(1-b): [1, 2]
+
+3. Conjugacy at (a, b) = (1.4, 0.3)
+  [PASS] r = henon_r(1.4, 0.3) = 3.167793, a(r) = 1.400000000000000; z-form matches the standard map over 20 steps -- max |x - (r/a)(z - 1/2)| over 20 initial pairs: 7.7e-12
+
+4. Escape scan: 4000 initial pairs per point, 150 steps, interval [-0.1, 1.1]
+  A: 1 escapes at cap 3.15, first at r = 3.1480; lowering the cap by 0.01
+  [PASS] A (b = 0.3): no escapes on 2939 r values in [0.5, 3.14] -- z range seen [-0.0841, 1.0694]
+  [PASS] B: no escapes on 204405 (r, b) points, b in [0, 0.3], r up to 3.95 - 2.7 b -- z range seen [-0.0836, 1.0686]
+
+5. Bifurcation diagrams written to figures_henon/bifurcation.png/.pdf
+
+Upper edges: A cap r = 3.14; B intercept 3.95 (edge r = 3.95 - 2.7 b)
+ALL CHECKS PASSED
