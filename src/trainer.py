@@ -21,6 +21,9 @@ class TrainerConfig:
                             # no early stopping (fixed-compute comparisons)
     log_points: int = 15    # fixed-step mode: how many train/val samples to
                             # record over the run (resolution of the loss curve)
+    snapshots: int = 0      # fixed-step mode: also save the weights at this many
+                            # log-spaced steps from 1,000 up to (not including)
+                            # max_steps. Weights only; training is unaffected
 
     def resolve_device(self):
         if self.device == "auto":
@@ -143,6 +146,8 @@ class Trainer:
         # optimizer path is then identical for the two, so any difference is
         # attributable to checkpoint selection alone.
         best_val, best_step = float("inf"), 0
+        n = self.config.snapshots
+        snap_steps = {round(1000 * (S / 1000) ** (i / n)) for i in range(n)}
         for step in range(1, S + 1):
             try:
                 context, target, _ = next(it)
@@ -158,6 +163,9 @@ class Trainer:
             self.optimizer.step()
             self.scheduler.step()
             run_loss += loss.item(); run_n += 1
+            if step in snap_steps:
+                torch.save(self.model.state_dict(), os.path.join(
+                    self.config.save_dir, f"snap_{step:07d}.pt"))
             if step % log_interval == 0:
                 self.train_losses.append(run_loss / run_n); run_loss, run_n = 0.0, 0
                 val_loss = self._eval(self.val_loader); self.model.train()

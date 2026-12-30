@@ -160,6 +160,9 @@ def main():
     p.add_argument("--log_points", type=int, default=15,
                    help="fixed-step mode: number of train/val samples recorded over "
                         "the run (resolution of the overfitting curve in history.json)")
+    p.add_argument("--snapshots", type=int, default=0,
+                   help="fixed-step mode: also save the weights at this many "
+                        "log-spaced steps from 1,000 up to --max_steps")
     p.add_argument("--batch_size", type=int, default=256)
     p.add_argument("--num_workers", type=int, default=2)
     p.add_argument("--device_data", action="store_true",
@@ -259,7 +262,7 @@ def main():
     tcfg = TrainerConfig(lr=args.lr, weight_decay=args.weight_decay,
                          max_epochs=args.max_epochs, patience=args.patience,
                          max_steps=args.max_steps, log_points=args.log_points,
-                         save_dir=args.out_dir)
+                         snapshots=args.snapshots, save_dir=args.out_dir)
     trainer = Trainer(model, train_loader, val_loader, config=tcfg,
                       run_name="best",
                       criterion=nn.MSELoss() if args.output_mode == "scalar"
